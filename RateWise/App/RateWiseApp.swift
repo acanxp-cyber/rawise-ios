@@ -1,7 +1,7 @@
 import SwiftUI
 
 @main
-struct RateWiseApp: App {
+struct RawiseApp: App {
     @State private var store = AppState()
 
     var body: some Scene {
@@ -79,7 +79,7 @@ struct RootView: View {
     private var split: some View {
         HStack(spacing: 0) {
             VStack(alignment: .leading, spacing: 2) {
-                Text("RateWise")
+                Text("Rawise")
                     .font(.title3.weight(.bold))
                     .padding(.horizontal, 16)
                     .padding(.top, 18)

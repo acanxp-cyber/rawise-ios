@@ -24,7 +24,7 @@ already written and translated into ten languages.
 
 | File | Field | Example |
 |---|---|---|
-| `project.yml` | `PRODUCT_BUNDLE_IDENTIFIER` | `com.yourname.ratewise` |
+| `project.yml` | `PRODUCT_BUNDLE_IDENTIFIER` | `com.acanxp.ratewise`（已注册，Team B339N2M6D4） |
 | `project.yml` | `DEVELOPMENT_TEAM` | `A1B2C3D4E5` |
 | `RateWise/App/AppStore.swift` | `AppConfig.bundleId` | `com.yourname.ratewise` |
 | `RateWise/App/AppStore.swift` | `AppConfig.proProductId` | `com.yourname.ratewise.pro` |

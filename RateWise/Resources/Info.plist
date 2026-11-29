@@ -5,7 +5,7 @@
 	<key>CFBundleDevelopmentRegion</key>
 	<string>en</string>
 	<key>CFBundleDisplayName</key>
-	<string>RateWise</string>
+	<string>Rawise</string>
 	<key>CFBundleExecutable</key>
 	<string>$(EXECUTABLE_NAME)</string>
 	<key>CFBundleIdentifier</key>
@@ -66,11 +66,11 @@
 		<string>UIInterfaceOrientationLandscapeRight</string>
 	</array>
 	<key>NSCameraUsageDescription</key>
-	<string>RateWise opens the camera only when you choose to photograph an electricity bill. Nothing is uploaded.</string>
+	<string>Rawise opens the camera only when you choose to photograph an electricity bill. Nothing is uploaded.</string>
 	<key>NSPhotoLibraryUsageDescription</key>
-	<string>RateWise reads a bill you pick from your library so you can type its monthly figures in. The photo stays on your device.</string>
+	<string>Rawise reads a bill you pick from your library so you can type its monthly figures in. The photo stays on your device.</string>
 	<key>NSHumanReadableCopyright</key>
-	<string>RateWise. Not affiliated with Pacific Gas &amp; Electric.</string>
+	<string>Rawise. Not affiliated with Pacific Gas &amp; Electric.</string>
 	<key>NSPrincipalClass</key>
 	<string>NSApplication</string>
 	<key>NSAccentColorName</key>

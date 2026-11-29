@@ -64,7 +64,7 @@ App 记录 → **Monetization → In-App Purchases** → `+`：
 
 Product ID 必须严格等于 `<Bundle ID>.pro`。代码里是推导出来的，不是手写的，所以只要这里填对就一致。
 
-本地测试用的 `RateWise/Resources/Products.storekit` 里写的还是 `com.example.ratewise.pro`。如果你把 Bundle ID 改了，这个文件里的值也要一起改，否则在 Xcode 里跑沙盒购买会找不到商品（不影响上传）。
+`RateWise/Resources/Products.storekit` 里写的是 `com.acanxp.ratewise.pro`，与已注册的 App ID 一致。若以后改 Bundle ID，这个文件要同步改，否则在 Xcode 里跑沙盒购买会找不到商品（不影响上传）。
 
 #### 2.4 生成 App Store Connect API 密钥
 

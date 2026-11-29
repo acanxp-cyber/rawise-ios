@@ -5,7 +5,7 @@ enum AppConfig {
     /// Derived, never typed: an in-app purchase identifier that drifts from the bundle one fails at
     /// purchase time, on the device, where it is hardest to see. Register `<bundle id>.pro` in
     /// App Store Connect and this matches by construction.
-    static let proProductId = "\(Bundle.main.bundleIdentifier ?? "com.example.ratewise").pro"
+    static let proProductId = "\(Bundle.main.bundleIdentifier ?? "com.acanxp.ratewise").pro"
     static let proPriceLabel = "$19.99"
     /// How many homes the free tier keeps apart.
     static let freeHomeLimit = 1
@@ -210,7 +210,7 @@ final class AppState {
 
     private var stateURL: URL {
         let base = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
-        let folder = base.appendingPathComponent("RateWise", isDirectory: true)
+        let folder = base.appendingPathComponent("Rawise", isDirectory: true)
         try? FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
         return folder.appendingPathComponent("state.json")
     }

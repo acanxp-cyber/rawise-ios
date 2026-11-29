@@ -44,7 +44,7 @@ Pick the **RateWise** scheme and any iPhone simulator, then Run.
 To test the purchase flow without App Store Connect, the scheme already points at
 `RateWise/Resources/Products.storekit`, a local StoreKit configuration that sells "RateWise Pro" for
 $19.99 with no real money involved. If Xcode complains about that file, delete it and use
-**File ▸ New ▸ File ▸ StoreKit Configuration File**, then add the non-consumable `com.example.ratewise.pro`
+**File ▸ New ▸ File ▸ StoreKit Configuration File**, then add the non-consumable `com.acanxp.ratewise.pro`
 at $19.99 and re-select it in **Product ▸ Scheme ▸ Edit Scheme ▸ Run ▸ Options**.
 
 ### Without XcodeGen

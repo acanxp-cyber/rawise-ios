@@ -1,5 +1,5 @@
 {
-  "identifier" : "RateWiseLocal",
+  "identifier" : "RawiseLocal",
   "nonRenewingSubscriptions" : [],
   "products" : [
     {
@@ -9,12 +9,12 @@
       "localizations" : [
         {
           "description" : "Every home you pay for, kept apart. One purchase, no subscription.",
-          "displayName" : "RateWise Pro",
+          "displayName" : "Rawise Pro",
           "locale" : "en_US"
         }
       ],
-      "productID" : "com.example.ratewise.pro",
-      "referenceName" : "RateWise Pro",
+      "productID" : "com.acanxp.ratewise.pro",
+      "referenceName" : "Rawise Pro",
       "type" : "NonConsumable"
     }
   ],

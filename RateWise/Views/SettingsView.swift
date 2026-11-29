@@ -165,7 +165,7 @@ struct SettingsView: View {
 
     private var footer: some View {
         VStack(alignment: .leading, spacing: 4) {
-            Text("RateWise")
+            Text("Rawise")
                 .font(.footnote.weight(.semibold))
             Text(L.s("sidebar.foot"))
                 .font(.caption2)
