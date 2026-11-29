@@ -117,7 +117,7 @@ jobs:
         env:
           API_KEY_ID: ${{ secrets.API_KEY_ID }}
           API_ISSUER_ID: ${{ secrets.API_ISSUER_ID }}
-          PLATFORM: ${{ inputs.platform }}
+          PLATFORM: ${{ inputs.platform || 'ios' }}
         run: |
           xcodebuild -exportArchive \
             -archivePath "build/RateWise-$PLATFORM.xcarchive" \
