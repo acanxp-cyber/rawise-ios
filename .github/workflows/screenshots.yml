@@ -99,11 +99,20 @@ jobs:
             echo "captured $prefix"
           }
 
-          iphone=$(pick 'iPhone.*Pro Max')
+          # App Store Connect only offers the 6.3-inch slot (1206x2622) or the 6.1-inch one
+          # (1179x2556) for iPhone, so a Pro Max (1320x2868) is rejected as "invalid size".
+          iphone=$(pick 'iPhone [0-9]+ Pro \(') || true
+          if [ -z "$iphone" ]; then iphone=$(pick 'iPhone.*Pro') || true; fi
           if [ -z "$iphone" ]; then iphone=$(pick 'iPhone'); fi
           echo "iphone: $iphone"
           xcrun simctl boot "$iphone" 2>/dev/null || true
           shoot "$iphone" "iphone"
+
+          width=$(sips -g pixelWidth "shots/iphone-overview.png" | tail -1 | tr -dc '0-9')
+          case "$width" in
+            1206|1179) echo "iphone width $width is accepted by App Store Connect" ;;
+            *) echo "::error::iphone width $width is not one of 1206/1179; pick another simulator" ; exit 1 ;;
+          esac
 
           ipad=$(pick 'iPad.*13-inch' || true)
           if [ -z "$ipad" ]; then ipad=$(pick 'iPad Pro' || true); fi
