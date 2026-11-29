@@ -64,10 +64,12 @@ struct PlansView: View {
                         priceBlock(label: L.s("common.overnight"), value: overnight.annual / 12)
                     }
                     Spacer(minLength: 0)
-                    if !isCurrent, abs(delta) > 0.5 {
+                    if !isCurrent, abs(delta / 12) >= 1 {
+                        // Cents, not whole dollars: E-TOU-C and E-1 both print "$334" once rounded, so a
+                        // whole-dollar badge would claim "$1 more" beside two identical figures.
                         Text(verbatim: delta < 0
-                             ? L.f("common.less", ["v": Fmt.money(-delta / 12)])
-                             : L.f("common.more", ["v": Fmt.money(delta / 12)]))
+                             ? L.f("common.less", ["v": Fmt.moneyCents(-delta / 12)])
+                             : L.f("common.more", ["v": Fmt.moneyCents(delta / 12)]))
                             .font(.caption.weight(.semibold))
                             .foregroundStyle(delta < 0 ? Palette.saved : Palette.cost)
                             .monospacedDigit()

@@ -264,7 +264,7 @@
 "pricing.pro.period" = "一次买断，含后续更新";
 "pricing.pro.line1" = "你名下的每一套住宅";
 "pricing.pro.line2" = "按月保留历史，只存在这台设备上";
-"pricing.pro.line3" = "小组件与电价变动提醒";
+"pricing.pro.line3" = "所有住宅合并成一个合计";
 "pricing.pro.line4" = "接入更多电力公司";
 "pricing.ctaFree" = "已包含";
 "pricing.ctaPro" = "解锁 Pro";

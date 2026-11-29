@@ -264,7 +264,7 @@
 "pricing.pro.period" = "一次買斷，含後續更新";
 "pricing.pro.line1" = "你名下的每一間住宅";
 "pricing.pro.line2" = "按月保留歷史，只存在這台裝置上";
-"pricing.pro.line3" = "小工具與電價變動提醒";
+"pricing.pro.line3" = "所有住宅合併成一個合計";
 "pricing.pro.line4" = "接入更多電力公司";
 "pricing.ctaFree" = "已包含";
 "pricing.ctaPro" = "解鎖 Pro";

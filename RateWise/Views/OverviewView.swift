@@ -66,12 +66,12 @@ struct OverviewView: View {
         LazyVGrid(columns: [GridItem(.flexible(), spacing: 12), GridItem(.flexible(), spacing: 12)], spacing: 12) {
             StatTile(
                 label: L.s("overview.payToday"),
-                value: Fmt.money(model.current.annual / 12),
+                value: Fmt.money(model.current.annual),
                 caption: L.s("overview.saveYear")
             )
             StatTile(
                 label: L.s("overview.lowest"),
-                value: Fmt.money(model.best.annual / 12),
+                value: Fmt.money(model.best.annual),
                 caption: bestName,
                 tint: Palette.saved
             )
@@ -92,7 +92,7 @@ struct OverviewView: View {
     @ViewBuilder
     private func advice(_ model: Model, bestPlan: Plan, bestName: String) -> some View {
         if model.savings > 1 {
-            Card(title: L.s("overview.lowest"), detail: nil) {
+            Card(title: L.s("overview.save"), detail: nil) {
                 Text(L.f("aYear", ["v": Fmt.money(model.savings)]))
                     .font(.title2.weight(.semibold))
                     .foregroundStyle(Palette.saved)

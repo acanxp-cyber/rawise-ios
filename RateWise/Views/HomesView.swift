@@ -82,8 +82,8 @@ struct HomesView: View {
 
         return Card(title: L.f("homes.total", ["n": String(store.homes.count)])) {
             HStack(spacing: 16) {
-                smallStat(L.s("overview.payToday"), Fmt.money(currentTotal / 12))
-                smallStat(L.s("overview.lowest"), Fmt.money(bestTotal / 12), Palette.saved)
+                smallStat(L.s("overview.payToday"), Fmt.money(currentTotal))
+                smallStat(L.s("overview.lowest"), Fmt.money(bestTotal), Palette.saved)
                 smallStat(L.s("overview.save"), Fmt.money(max(0, currentTotal - bestTotal)), Palette.saved)
             }
         }
@@ -126,11 +126,11 @@ struct HomesView: View {
                 }
                 VStack(alignment: .leading, spacing: 1) {
                     Text(L.s("overview.payToday")).font(.caption2).foregroundStyle(.secondary)
-                    Text(Fmt.money(model.current.annual / 12)).font(.subheadline.weight(.semibold)).monospacedDigit()
+                    Text(Fmt.money(model.current.annual)).font(.subheadline.weight(.semibold)).monospacedDigit()
                 }
                 VStack(alignment: .leading, spacing: 1) {
                     Text(L.s("homes.best")).font(.caption2).foregroundStyle(.secondary)
-                    Text(Fmt.money(model.best.annual / 12))
+                    Text(Fmt.money(model.best.annual))
                         .font(.subheadline.weight(.semibold))
                         .foregroundStyle(Palette.saved)
                         .monospacedDigit()

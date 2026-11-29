@@ -264,7 +264,7 @@
 "pricing.pro.period" = "買い切り、アップデート込み";
 "pricing.pro.line1" = "支払いのある住宅すべて";
 "pricing.pro.line2" = "月ごとの履歴を端末に保存";
-"pricing.pro.line3" = "ウィジェットと料金変更のお知らせ";
+"pricing.pro.line3" = "すべての住宅を合計して一つの数字に";
 "pricing.pro.line4" = "追加される電力会社";
 "pricing.ctaFree" = "含まれます";
 "pricing.ctaPro" = "Pro を解除";
