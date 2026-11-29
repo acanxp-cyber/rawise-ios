@@ -14,13 +14,12 @@ name: Upload to App Store
 # provisioning profile itself, authenticated by that key. No .p12 has to be exported by hand.
 
 on:
-  # A dispatch-only workflow that has never run gets no id and its page 404s, so this
-  # path-scoped push trigger exists to give it a run. Push runs stop after the archive:
-  # only a manual dispatch can upload.
+  # GitHub's Run workflow button never appeared for this workflow, so a tag is the trigger that
+  # actually works: `git push origin upload-1` archives and uploads. Push runs that are not
+  # upload-* tags exist only to give the workflow an id.
   push:
-    branches: [main]
-    paths:
-      - ".github/workflows/upload-to-app-store.yml"
+    tags:
+      - "upload-*"
   workflow_dispatch:
     inputs:
       platform:
@@ -78,7 +77,7 @@ jobs:
           BUNDLE_ID: ${{ secrets.BUNDLE_ID }}
           API_KEY_ID: ${{ secrets.API_KEY_ID }}
           API_ISSUER_ID: ${{ secrets.API_ISSUER_ID }}
-          BUILD_NUMBER: ${{ inputs.build_number || '2' }}
+          BUILD_NUMBER: ${{ inputs.build_number || github.run_number }}
           PLATFORM: ${{ inputs.platform || 'ios' }}
         run: |
           case "$PLATFORM" in
@@ -113,7 +112,7 @@ jobs:
           exit $status
 
       - name: Upload to App Store Connect
-        if: ${{ github.event_name == 'workflow_dispatch' && !inputs.dry_run }}
+        if: ${{ (github.event_name == 'workflow_dispatch' && !inputs.dry_run) || startsWith(github.ref, 'refs/tags/upload-') }}
         shell: bash
         env:
           API_KEY_ID: ${{ secrets.API_KEY_ID }}
