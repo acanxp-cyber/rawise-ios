@@ -110,7 +110,6 @@ let plans: [Plan] = [
         name: "EV-B",
         kind: .evMeter,
         summaryKey: "plan.evb.summary",
-        housePlanId: "e1",
         seasons: [
             season(
                 evSummer,
@@ -127,6 +126,7 @@ let plans: [Plan] = [
                 weekend: evWeekend
             ),
         ],
+        housePlanId: "e1",
         requires: [.ev]
     ),
 ]
