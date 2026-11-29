@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rawise — Support</title>
+<style>
+  :root {
+    color-scheme: light dark;
+    --bg: #fbfbfd; --fg: #1c1c1e; --muted: #6b6b70; --line: #e3e3e8; --card: #ffffff; --accent: #0a63c9;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg: #131315; --fg: #f2f2f5; --muted: #a0a0a8; --line: #2c2c31; --card: #1b1b1f; --accent: #6fb0ff; }
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: var(--bg); color: var(--fg);
+    font: 16px/1.65 -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+  }
+  main { max-width: 680px; margin: 0 auto; padding: 56px 22px 96px; }
+  header { margin-bottom: 40px; }
+  .mark {
+    display: inline-flex; align-items: center; gap: 10px;
+    font-weight: 600; letter-spacing: -0.01em; font-size: 20px;
+  }
+  .dot { width: 10px; height: 10px; border-radius: 3px; background: var(--accent); }
+  h1 { font-size: 30px; line-height: 1.25; letter-spacing: -0.02em; margin: 26px 0 10px; }
+  .lede { color: var(--muted); margin: 0; }
+  h2 { font-size: 17px; letter-spacing: -0.01em; margin: 34px 0 8px; }
+  p, li { margin: 0 0 12px; }
+  ul { padding-left: 20px; }
+  a { color: var(--accent); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+  .card {
+    background: var(--card); border: 1px solid var(--line); border-radius: 14px;
+    padding: 18px 20px; margin: 26px 0;
+  }
+  .card p:last-child { margin-bottom: 0; }
+  .label { color: var(--muted); font-size: 13px; text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 6px; }
+  footer { margin-top: 56px; padding-top: 20px; border-top: 1px solid var(--line); color: var(--muted); font-size: 14px; }
+  code {
+    font: 14px ui-monospace, SFMono-Regular, Menlo, monospace;
+    background: var(--line); padding: 1px 5px; border-radius: 5px;
+  }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <div class="mark"><span class="dot"></span>Rawise</div>
+    <h1>Support</h1>
+    <p class="lede">Which PG&amp;E rate plan actually costs you less, priced on your own meter data.</p>
+  </header>
+
+  <div class="card">
+    <div class="label">Contact</div>
+    <p><a href="mailto:1207202375@qq.com">1207202375@qq.com</a> — one person reads this inbox; expect a
+    reply within a few days. Bug reports travel faster with your iOS version and what you were doing when
+    it went wrong.</p>
+  </div>
+
+  <h2>Where do I get the usage file?</h2>
+  <p>PG&amp;E account ▸ <strong>Your Account</strong> ▸ <strong>Green Button / Download My Data</strong> ▸
+  CSV or XML, twelve-month range. Then in Rawise open the <strong>Data</strong> tab ▸
+  <strong>Import a file</strong>.</p>
+  <p>There is no public API for interval usage. The download is the only way to get it, and the file
+  belongs to the account holder, not to us.</p>
+
+  <h2>The file will not import</h2>
+  <p>Rawise reads PG&amp;E's Green Button CSV and XML exports. A PDF bill, a screenshot, or another
+  utility's export will not have the same columns. The Data tab also accepts twelve monthly kWh figures
+  typed by hand — enough for a plan comparison, not enough for the hour-by-hour view.</p>
+
+  <h2>Why do the numbers differ from my bill?</h2>
+  <p>Rawise prices your usage on the published tariff sheets (in effect 1 June 2026). It does not model the
+  daily service charge, CARE/FERA discounts, holidays, climate-credit adjustments, or community choice
+  aggregation generation rates. Read the output as a comparison between plans, not as a forecast of the
+  amount you will be billed.</p>
+
+  <h2>Does Rawise switch my plan?</h2>
+  <p>No. Switching is a phone call or a form on the utility's site. Rawise tells you which plan to ask for.</p>
+
+  <h2>Is my usage uploaded anywhere?</h2>
+  <p>No. The file is parsed on the device and the readings stay in the app's own storage. There is no
+  account, no server, and no analytics. Details in the <a href="privacy.html">privacy policy</a>.</p>
+
+  <h2>What does Rawise Pro include?</h2>
+  <p>The free tier compares plans for one home. Pro removes the one-home limit, so a rental, a second home,
+  or a parent's place each keep their own usage file and their own current plan. One purchase, not a
+  subscription — there is no server here to keep paying for.</p>
+
+  <h2>I bought Pro on another device</h2>
+  <p>Open the paywall and tap <strong>Restore purchases</strong>. The purchase belongs to your Apple ID,
+  not to the device.</p>
+
+  <footer>
+    <p>Rawise is an independent tool. It is not affiliated with, endorsed by, or operated by PG&amp;E.
+    Plan names such as E-1 or EV2-A identify the plans being compared and belong to their owners.</p>
+  </footer>
+</main>
+</body>
+</html>
