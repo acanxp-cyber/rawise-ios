@@ -63,28 +63,18 @@ jobs:
           TABS="overview homes plans data settings"
           mkdir -p shots
 
+          # The device list is one line per device: `    iPhone 16 Pro Max (UDID) (Shutdown)`.
+          # $1 is an extended regular expression for the name.
           pick() {
-            # $1 = python regular expression for the device name. Prints "udid<TAB>name".
-            xcrun simctl list devices available --json | python3 -c '
-import json, re, sys
-devices = json.load(sys.stdin)["devices"]
-pattern = re.compile(sys.argv[1])
-best = None
-for runtime, items in sorted(devices.items()):
-    if "iOS" not in runtime:
-        continue
-    for item in items:
-        if not item.get("isAvailable", True):
-            continue
-        name = item["name"]
-        if pattern.search(name):
-            best = (item["udid"], name)
-print("\t".join(best) if best else "")
-' "$1"
+            xcrun simctl list devices available \
+              | grep -E "$1" \
+              | head -1 \
+              | sed -E 's/.*\(([0-9A-Fa-f-]{36})\).*/\1/'
           }
 
           shoot() {
-            label=$1; udid=$2; prefix=$3
+            udid=$1
+            prefix=$2
             xcrun simctl bootstatus "$udid" -b
             xcrun simctl install "$udid" "$APP"
             # A clean status bar, so the screenshots do not carry a 3% battery and a random clock.
@@ -106,26 +96,27 @@ print("\t".join(best) if best else "")
               --rawise-ack-legal --rawise-paywall --rawise-lang=en >/dev/null
             sleep 4
             xcrun simctl io "$udid" screenshot "shots/$prefix-paywall.png"
-            echo "captured $label"
+            echo "captured $prefix"
           }
 
-          iphone=$(pick 'iPhone.*(Pro Max|Plus)')
+          iphone=$(pick 'iPhone.*Pro Max')
+          if [ -z "$iphone" ]; then iphone=$(pick 'iPhone'); fi
           echo "iphone: $iphone"
-          xcrun simctl boot "$(echo "$iphone" | cut -f1)" 2>/dev/null || true
-          shoot "iPhone" "$(echo "$iphone" | cut -f1)" "iphone"
+          xcrun simctl boot "$iphone" 2>/dev/null || true
+          shoot "$iphone" "iphone"
 
-          ipad=$(pick 'iPad.*(13|12\.9).*inch' || true)
+          ipad=$(pick 'iPad.*13-inch' || true)
           if [ -z "$ipad" ]; then ipad=$(pick 'iPad Pro' || true); fi
           if [ -n "$ipad" ]; then
             echo "ipad: $ipad"
-            xcrun simctl boot "$(echo "$ipad" | cut -f1)" 2>/dev/null || true
-            shoot "iPad" "$(echo "$ipad" | cut -f1)" "ipad"
+            xcrun simctl boot "$ipad" 2>/dev/null || true
+            shoot "$ipad" "ipad"
           else
             echo "::warning::No iPad simulator on this image; iPad screenshots are missing."
           fi
 
           echo "--- sizes ---"
-          for f in shots/*.png; do echo "$(sips -g pixelWidth -g pixelHeight "$f" | tail -2 | tr -d ' \n') $f"; done
+          for f in shots/*.png; do echo "$f $(sips -g pixelWidth -g pixelHeight "$f" | tail -2 | tr -d ' \n')"; done
 
       - name: Keep the screenshots
         if: always()
