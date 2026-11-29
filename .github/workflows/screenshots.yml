@@ -1,0 +1,136 @@
+name: Screenshots
+
+# Takes the App Store screenshots on a hosted Mac, because the project is written on Windows and a
+# simulator is the only way to photograph the app without owning one.
+#
+# `simctl` can launch an app but cannot tap it, so each tab is captured by launching the app again with
+# the tab named in the command line (see RateWise/App/LaunchArgs.swift). The build is unsigned, which
+# the simulator accepts.
+#
+# Trigger: push a tag such as `shots-1`, then download the `screenshots` artifact.
+
+on:
+  push:
+    tags:
+      - "shots-*"
+  workflow_dispatch:
+
+jobs:
+  shots:
+    name: Capture screenshots
+    runs-on: macos-26
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Select an Xcode 26 toolchain
+        shell: bash
+        run: |
+          candidate=$(ls -d /Applications/Xcode_26*.app 2>/dev/null | sort | tail -1)
+          if [ -n "$candidate" ]; then sudo xcode-select -s "$candidate"; fi
+          xcodebuild -version
+          xcrun simctl list runtimes | grep -i ios || true
+
+      - name: Install XcodeGen
+        run: brew install xcodegen
+
+      - name: Generate the Xcode project
+        run: xcodegen generate
+
+      - name: Build for the simulator
+        shell: bash
+        run: |
+          set +e
+          xcodebuild -project RateWise.xcodeproj -scheme RateWise \
+            -sdk iphonesimulator -configuration Release \
+            -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO \
+            build > build-sim.log 2>&1
+          status=$?
+          grep -E '(:[0-9]+:[0-9]+: error: |BUILD SUCCEEDED|BUILD FAILED)' build-sim.log | head -40
+          if [ $status -ne 0 ]; then
+            echo "----- last 40 lines -----"
+            tail -40 build-sim.log
+          fi
+          exit $status
+
+      - name: Capture every tab on iPhone and iPad
+        shell: bash
+        run: |
+          set -euo pipefail
+          APP="build/Build/Products/Release-iphonesimulator/RateWise.app"
+          BUNDLE="com.acanxp.ratewise"
+          TABS="overview homes plans data settings"
+          mkdir -p shots
+
+          pick() {
+            # $1 = python regular expression for the device name. Prints "udid<TAB>name".
+            xcrun simctl list devices available --json | python3 -c '
+import json, re, sys
+devices = json.load(sys.stdin)["devices"]
+pattern = re.compile(sys.argv[1])
+best = None
+for runtime, items in sorted(devices.items()):
+    if "iOS" not in runtime:
+        continue
+    for item in items:
+        if not item.get("isAvailable", True):
+            continue
+        name = item["name"]
+        if pattern.search(name):
+            best = (item["udid"], name)
+print("\t".join(best) if best else "")
+' "$1"
+          }
+
+          shoot() {
+            label=$1; udid=$2; prefix=$3
+            xcrun simctl bootstatus "$udid" -b
+            xcrun simctl install "$udid" "$APP"
+            # A clean status bar, so the screenshots do not carry a 3% battery and a random clock.
+            xcrun simctl status_bar "$udid" override \
+              --time "9:41" --batteryState charged --batteryLevel 100 \
+              --wifiBars 3 --cellularBars 4 >/dev/null 2>&1 || true
+
+            for tab in $TABS; do
+              xcrun simctl terminate "$udid" "$BUNDLE" >/dev/null 2>&1 || true
+              xcrun simctl launch "$udid" "$BUNDLE" \
+                --rawise-ack-legal --rawise-tab="$tab" --rawise-lang=en >/dev/null
+              sleep 4
+              xcrun simctl io "$udid" screenshot "shots/$prefix-$tab.png"
+            done
+
+            # The paywall is a sheet, so it needs its own launch.
+            xcrun simctl terminate "$udid" "$BUNDLE" >/dev/null 2>&1 || true
+            xcrun simctl launch "$udid" "$BUNDLE" \
+              --rawise-ack-legal --rawise-paywall --rawise-lang=en >/dev/null
+            sleep 4
+            xcrun simctl io "$udid" screenshot "shots/$prefix-paywall.png"
+            echo "captured $label"
+          }
+
+          iphone=$(pick 'iPhone.*(Pro Max|Plus)')
+          echo "iphone: $iphone"
+          xcrun simctl boot "$(echo "$iphone" | cut -f1)" 2>/dev/null || true
+          shoot "iPhone" "$(echo "$iphone" | cut -f1)" "iphone"
+
+          ipad=$(pick 'iPad.*(13|12\.9).*inch' || true)
+          if [ -z "$ipad" ]; then ipad=$(pick 'iPad Pro' || true); fi
+          if [ -n "$ipad" ]; then
+            echo "ipad: $ipad"
+            xcrun simctl boot "$(echo "$ipad" | cut -f1)" 2>/dev/null || true
+            shoot "iPad" "$(echo "$ipad" | cut -f1)" "ipad"
+          else
+            echo "::warning::No iPad simulator on this image; iPad screenshots are missing."
+          fi
+
+          echo "--- sizes ---"
+          for f in shots/*.png; do echo "$(sips -g pixelWidth -g pixelHeight "$f" | tail -2 | tr -d ' \n') $f"; done
+
+      - name: Keep the screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: screenshots
+          path: shots/
+          if-no-files-found: ignore

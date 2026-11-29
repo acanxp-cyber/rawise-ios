@@ -87,6 +87,13 @@ final class AppState {
         L.lang = detected
         model = buildModel(profile: first.profile, currentPlanId: first.currentPlanId, data: first.data)
         loadPersisted()
+
+        // Screenshot-only switches; absent from a normal launch.
+        if LaunchArgs.acknowledgesLegal { legalAcknowledged = true }
+        if let forced = LaunchArgs.language, Languages.all.contains(where: { $0.id == forced }) {
+            lang = forced
+        }
+        if LaunchArgs.forcesPro { purchases.isPro = true }
     }
 
     var activeHome: Home {

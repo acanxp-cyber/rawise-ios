@@ -22,7 +22,7 @@ struct RawiseApp: App {
 struct RootView: View {
     @Environment(AppState.self) private var store
     @Environment(\.horizontalSizeClass) private var sizeClass
-    @State private var tab: AppPage = .overview
+    @State private var tab: AppPage = LaunchArgs.initialPage
     @State private var showPricing = false
 
     var body: some View {
@@ -43,6 +43,9 @@ struct RootView: View {
         // tab labels, read the new table; switching language is rare enough to pay for it.
         .id(store.lang)
         .tint(Palette.accent)
+        .task {
+            if LaunchArgs.showsPaywall { store.showPaywall = true }
+        }
         .sheet(isPresented: $store.showPaywall) {
             PaywallView()
         }
