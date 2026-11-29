@@ -14,9 +14,9 @@ name: Upload to App Store
 # provisioning profile itself, authenticated by that key. No .p12 has to be exported by hand.
 
 on:
-  # This push trigger exists only so GitHub registers the workflow on first commit: a
-  # dispatch-only workflow that has never run gets no id, and its page 404s. The job is
-  # skipped for push events, so nothing is archived or uploaded from here.
+  # A dispatch-only workflow that has never run gets no id and its page 404s, so this
+  # path-scoped push trigger exists to give it a run. Push runs stop after the archive:
+  # only a manual dispatch can upload.
   push:
     branches: [main]
     paths:
@@ -40,7 +40,6 @@ on:
 jobs:
   upload:
     name: Archive and upload
-    if: github.event_name == 'workflow_dispatch'
     runs-on: macos-15
 
     steps:
@@ -70,8 +69,8 @@ jobs:
           BUNDLE_ID: ${{ secrets.BUNDLE_ID }}
           API_KEY_ID: ${{ secrets.API_KEY_ID }}
           API_ISSUER_ID: ${{ secrets.API_ISSUER_ID }}
-          BUILD_NUMBER: ${{ inputs.build_number }}
-          PLATFORM: ${{ inputs.platform }}
+          BUILD_NUMBER: ${{ inputs.build_number || '2' }}
+          PLATFORM: ${{ inputs.platform || 'ios' }}
         run: |
           case "$PLATFORM" in
             ios)   destination='generic/platform=iOS' ;;
@@ -100,7 +99,7 @@ jobs:
           exit $status
 
       - name: Upload to App Store Connect
-        if: ${{ !inputs.dry_run }}
+        if: ${{ github.event_name == 'workflow_dispatch' && !inputs.dry_run }}
         shell: bash
         env:
           API_KEY_ID: ${{ secrets.API_KEY_ID }}
