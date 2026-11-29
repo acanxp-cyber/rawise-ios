@@ -1,0 +1,7 @@
+# The project is written on Windows and built on macOS. Without this, git checks shell scripts and
+# workflows out with CRLF, and a shebang with a trailing CR fails on macOS with "bad interpreter".
+* text=auto eol=lf
+
+*.png binary
+*.jpg binary
+*.p8 binary
