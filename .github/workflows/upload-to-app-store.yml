@@ -3,15 +3,18 @@ name: Upload to App Store
 # Archives and uploads to App Store Connect from a GitHub-hosted Mac. This exists because the
 # project was written on Windows, where xcodebuild does not exist.
 #
-# Five repository secrets are required; see docs/upload-without-a-mac.md for where each one comes from.
-#   TEAM_ID           10-character Apple Developer Team ID
-#   BUNDLE_ID         the app's bundle identifier, already registered in the portal
-#   API_KEY_ID        App Store Connect API key id (the short one, not the issuer)
-#   API_ISSUER_ID     App Store Connect issuer id (a UUID)
-#   API_PRIVATE_KEY   the whole contents of AuthKey_<KEY_ID>.p8
+# Eight repository secrets are required; see docs/upload-without-a-mac.md for where each one comes from.
+#   TEAM_ID            10-character Apple Developer Team ID
+#   BUNDLE_ID          the app's bundle identifier, already registered in the portal
+#   API_KEY_ID         App Store Connect API key id (the short one, not the issuer)
+#   API_ISSUER_ID      App Store Connect issuer id (a UUID)
+#   API_PRIVATE_KEY    the whole contents of AuthKey_<KEY_ID>.p8
+#   DIST_P12_BASE64    base64 of the exported iOS Distribution certificate + key (.p12)
+#   DIST_P12_PASSWORD  the password that .p12 was exported with
+#   PROFILE_BASE64     base64 of the App Store provisioning profile
 #
-# Automatic signing is used throughout: xcodebuild asks Apple for the distribution certificate and
-# provisioning profile itself, authenticated by that key. No .p12 has to be exported by hand.
+# Signing is manual: the certificate and profile are installed from those secrets, because automatic
+# signing kept resolving the archive to a development identity that no distribution profile matched.
 
 on:
   # GitHub's Run workflow button never appeared for this workflow, so a tag is the trigger that
@@ -39,10 +42,35 @@ on:
 jobs:
   upload:
     name: Archive and upload
-    runs-on: macos-15
+    # App Store Connect rejects anything built with an SDK older than iOS 26, so the runner has to
+    # ship Xcode 26. macos-15 ships Xcode 16.4 (iOS 18.5 SDK) and the upload fails validation.
+    runs-on: macos-26
 
     steps:
       - uses: actions/checkout@v4
+
+      - name: Select an Xcode 26 toolchain
+        shell: bash
+        run: |
+          echo "--- runner image ---"
+          sw_vers
+          echo "--- installed Xcodes ---"
+          ls -d /Applications/Xcode*.app 2>/dev/null || true
+          # The image's default Xcode is normally the newest one, but pinning removes the guesswork.
+          candidate=$(ls -d /Applications/Xcode_26*.app 2>/dev/null | sort | tail -1)
+          if [ -n "$candidate" ]; then
+            echo "selecting $candidate"
+            sudo xcode-select -s "$candidate"
+          fi
+          echo "--- active toolchain ---"
+          xcodebuild -version
+          sdk=$(xcodebuild -version -sdk iphoneos SDKVersion 2>/dev/null || echo "0")
+          echo "iphoneos SDK: $sdk"
+          major=${sdk%%.*}
+          if [ "${major:-0}" -lt 26 ]; then
+            echo "::error::The active SDK is $sdk; App Store Connect requires iOS 26 or newer."
+            exit 1
+          fi
 
       - name: Install XcodeGen
         run: brew install xcodegen
@@ -140,6 +168,9 @@ jobs:
           API_ISSUER_ID: ${{ secrets.API_ISSUER_ID }}
           PLATFORM: ${{ inputs.platform || 'ios' }}
         run: |
+          # Kept in a file so a validation failure can be read back from the artifact rather than
+          # guessed at from a single ##[error] line.
+          set +e
           xcodebuild -exportArchive \
             -archivePath "build/RateWise-$PLATFORM.xcarchive" \
             -exportPath "build/export-$PLATFORM" \
@@ -147,12 +178,19 @@ jobs:
             -allowProvisioningUpdates \
             -authenticationKeyPath "$HOME/.appstoreconnect/private_keys/AuthKey_$API_KEY_ID.p8" \
             -authenticationKeyID "$API_KEY_ID" \
-            -authenticationKeyIssuerID "$API_ISSUER_ID"
+            -authenticationKeyIssuerID "$API_ISSUER_ID" \
+            > "export-$PLATFORM.log" 2>&1
+          status=$?
 
-      - name: Keep the archive log
+          tail -25 "export-$PLATFORM.log"
+          exit $status
+
+      - name: Keep the build logs
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: archive-log
-          path: archive-*.log
+          name: build-logs
+          path: |
+            archive-*.log
+            export-*.log
           if-no-files-found: ignore
