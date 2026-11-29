@@ -25,6 +25,12 @@ What *is* verified, because it can be checked without a compiler:
 - **XcodeGen** (`brew install xcodegen`) — or create the project by hand, see below.
 - An Apple Developer Program membership for the App Store parts.
 
+**No Mac?** `.github/workflows/build-check.yml` compiles both platforms on a GitHub-hosted Mac with
+signing switched off — no Apple account needed. Push this repository and the errors arrive as an
+Actions log. `.github/workflows/upload.yml` archives and uploads once five secrets are set. Both are
+explained in `docs/upload-without-a-mac.md`.
+
+
 ## Build and run
 
 ```bash

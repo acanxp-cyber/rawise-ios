@@ -14,13 +14,15 @@
 
 ### 第一步：编译（不需要 Apple 账号，不需要花钱）
 
-1. 把 `ratewise-ios` 推到 GitHub（私有或公开都行）：
+1. 本地仓库已经初始化并提交好了（54 个文件，LF 行尾）。只差推到 GitHub：
 
    ```bash
    cd ratewise-ios
-   git init && git add -A && git commit -m "RateWise iOS 1.0.0"
+   gh auth login                                   # 只需一次，选 GitHub.com -> HTTPS -> 浏览器
    gh repo create ratewise-ios --private --source=. --push
    ```
+
+   不想用 `gh` 就在 GitHub 网页新建空仓库，然后 `git remote add origin <地址> && git push -u origin main`。
 
 2. 打开仓库的 **Actions** 标签页，`Build check` 会自动跑起来（推送到 main 时触发，也可以手动点 `Run workflow`）。
 3. 两个 job（iOS / macOS）会各自给出**错误清单**：文件路径 + 行号 + 报错原文，最多 60 条。完整日志在 job 页面的 Artifacts 里下载。
@@ -61,6 +63,8 @@ App 记录 → **Monetization → In-App Purchases** → `+`：
 - 需要上传一张审核截图（随便截 Pro 解锁后的界面即可）
 
 Product ID 必须严格等于 `<Bundle ID>.pro`。代码里是推导出来的，不是手写的，所以只要这里填对就一致。
+
+本地测试用的 `RateWise/Resources/Products.storekit` 里写的还是 `com.example.ratewise.pro`。如果你把 Bundle ID 改了，这个文件里的值也要一起改，否则在 Xcode 里跑沙盒购买会找不到商品（不影响上传）。
 
 #### 2.4 生成 App Store Connect API 密钥
 
