@@ -8,12 +8,31 @@ struct HomesView: View {
     @State private var labels: [String: String] = [:]
 
     var body: some View {
+        content
+            .background(Palette.group)
+            .navigationTitle(L.s("page.homes"))
+            .toolbar {
+                ToolbarItem(placement: .primaryAction) {
+                    LanguageButton()
+                }
+            }
+            .confirmationDialog(
+                L.s("homes.removeBody"),
+                isPresented: removalBinding,
+                titleVisibility: .visible
+            ) {
+                removalActions
+            }
+    }
+
+    /// Split out of `body` on purpose: one view expression this large times out the type checker.
+    private var content: some View {
         ScrollView {
             VStack(spacing: 14) {
                 totals
 
                 ForEach(store.homes) { home in
-                    card(home, index: (store.homes.firstIndex { $0.id == home.id } ?? 0) + 1)
+                    card(home, position: position(of: home))
                 }
 
                 addCard
@@ -24,27 +43,29 @@ struct HomesView: View {
             }
             .padding(16)
         }
-        .background(Palette.group)
-        .navigationTitle(L.s("page.homes"))
-        .toolbar {
-            ToolbarItem(placement: .primaryAction) {
-                LanguageButton()
+    }
+
+    private var removalBinding: Binding<Bool> {
+        Binding(
+            get: { pendingRemoval != nil },
+            set: { isPresented in if !isPresented { pendingRemoval = nil } }
+        )
+    }
+
+    @ViewBuilder
+    private var removalActions: some View {
+        Button(L.s("homes.remove"), role: .destructive) {
+            if let id = pendingRemoval {
+                store.removeHome(id)
+                labels[id] = nil
             }
+            pendingRemoval = nil
         }
-        .confirmationDialog(
-            L.s("homes.removeBody"),
-            isPresented: Binding(get: { pendingRemoval != nil }, set: { if !$0 { pendingRemoval = nil } }),
-            titleVisibility: .visible
-        ) {
-            Button(L.s("homes.remove"), role: .destructive) {
-                if let id = pendingRemoval {
-                    store.removeHome(id)
-                    labels[id] = nil
-                }
-                pendingRemoval = nil
-            }
-            Button(L.s("common.close"), role: .cancel) { pendingRemoval = nil }
-        }
+        Button(L.s("common.close"), role: .cancel) { pendingRemoval = nil }
+    }
+
+    private func position(of home: Home) -> Int {
+        (store.homes.firstIndex { $0.id == home.id } ?? 0) + 1
     }
 
     private var totals: some View {
