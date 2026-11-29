@@ -1,0 +1,117 @@
+name: Upload to App Store
+
+# Archives and uploads to App Store Connect from a GitHub-hosted Mac. This exists because the
+# project was written on Windows, where xcodebuild does not exist.
+#
+# Six repository secrets are required; see docs/upload-without-a-mac.md for where each one comes from.
+#   TEAM_ID           10-character Apple Developer Team ID
+#   BUNDLE_ID         the app's bundle identifier, already registered in the portal
+#   API_KEY_ID        App Store Connect API key id (the short one, not the issuer)
+#   API_ISSUER_ID     App Store Connect issuer id (a UUID)
+#   API_PRIVATE_KEY   the whole contents of AuthKey_<KEY_ID>.p8
+#
+# Automatic signing is used throughout: xcodebuild asks Apple for the distribution certificate and
+# provisioning profile itself, authenticated by that key. No .p12 has to be exported by hand.
+
+on:
+  workflow_dispatch:
+    inputs:
+      platform:
+        description: Which app to build
+        type: choice
+        options: [ios, macos]
+        default: ios
+      build_number:
+        description: Build number (must be higher than any build already uploaded)
+        required: true
+        default: '2'
+      dry_run:
+        description: Archive only, do not upload
+        type: boolean
+        default: false
+
+jobs:
+  upload:
+    name: Archive and upload
+    runs-on: macos-15
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install XcodeGen
+        run: brew install xcodegen
+
+      - name: Generate the Xcode project
+        run: xcodegen generate
+
+      - name: Put the API key where xcodebuild looks for it
+        env:
+          API_KEY_ID: ${{ secrets.API_KEY_ID }}
+          API_PRIVATE_KEY: ${{ secrets.API_PRIVATE_KEY }}
+        run: |
+          key_dir="$HOME/.appstoreconnect/private_keys"
+          mkdir -p "$key_dir"
+          # The trailing newline matters: an unterminated PEM is rejected by the signing service.
+          printf '%s\n' "$API_PRIVATE_KEY" > "$key_dir/AuthKey_$API_KEY_ID.p8"
+          chmod 600 "$key_dir/AuthKey_$API_KEY_ID.p8"
+
+      - name: Archive
+        shell: bash
+        env:
+          TEAM_ID: ${{ secrets.TEAM_ID }}
+          BUNDLE_ID: ${{ secrets.BUNDLE_ID }}
+          API_KEY_ID: ${{ secrets.API_KEY_ID }}
+          API_ISSUER_ID: ${{ secrets.API_ISSUER_ID }}
+          BUILD_NUMBER: ${{ inputs.build_number }}
+          PLATFORM: ${{ inputs.platform }}
+        run: |
+          case "$PLATFORM" in
+            ios)   destination='generic/platform=iOS' ;;
+            macos) destination='generic/platform=macOS' ;;
+            *)     echo "unknown platform: $PLATFORM"; exit 1 ;;
+          esac
+
+          set +e
+          xcodebuild archive \
+            -project RateWise.xcodeproj \
+            -scheme RateWise \
+            -configuration Release \
+            -destination "$destination" \
+            -archivePath "build/RateWise-$PLATFORM.xcarchive" \
+            -allowProvisioningUpdates \
+            -authenticationKeyPath "$HOME/.appstoreconnect/private_keys/AuthKey_$API_KEY_ID.p8" \
+            -authenticationKeyID "$API_KEY_ID" \
+            -authenticationKeyIssuerID "$API_ISSUER_ID" \
+            DEVELOPMENT_TEAM="$TEAM_ID" \
+            PRODUCT_BUNDLE_IDENTIFIER="$BUNDLE_ID" \
+            CURRENT_PROJECT_VERSION="$BUILD_NUMBER" \
+            > archive-$PLATFORM.log 2>&1
+          status=$?
+
+          grep -E '(:[0-9]+:[0-9]+: error: |ARCHIVE SUCCEEDED|ARCHIVE FAILED)' archive-$PLATFORM.log | head -40
+          exit $status
+
+      - name: Upload to App Store Connect
+        if: ${{ !inputs.dry_run }}
+        shell: bash
+        env:
+          API_KEY_ID: ${{ secrets.API_KEY_ID }}
+          API_ISSUER_ID: ${{ secrets.API_ISSUER_ID }}
+          PLATFORM: ${{ inputs.platform }}
+        run: |
+          xcodebuild -exportArchive \
+            -archivePath "build/RateWise-$PLATFORM.xcarchive" \
+            -exportPath "build/export-$PLATFORM" \
+            -exportOptionsPlist ExportOptions.plist \
+            -allowProvisioningUpdates \
+            -authenticationKeyPath "$HOME/.appstoreconnect/private_keys/AuthKey_$API_KEY_ID.p8" \
+            -authenticationKeyID "$API_KEY_ID" \
+            -authenticationKeyIssuerID "$API_ISSUER_ID"
+
+      - name: Keep the archive log
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: archive-log
+          path: archive-*.log
+          if-no-files-found: ignore

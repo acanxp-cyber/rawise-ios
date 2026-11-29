@@ -1,0 +1,11 @@
+{
+  "name": "ratewise-ios",
+  "private": true,
+  "description": "SwiftUI build of RateWise for iPhone, iPad and Mac",
+  "scripts": {
+    "check:keys": "node scripts/check-keys.mjs",
+    "icon": "node scripts/gen-icon.mjs",
+    "upload:ios": "bash scripts/upload.sh ios",
+    "upload:mac": "bash scripts/upload.sh macos"
+  }
+}

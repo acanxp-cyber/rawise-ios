@@ -1,0 +1,63 @@
+name: Build check
+
+# Compiles both platforms on a real Xcode toolchain. No Apple Developer account is needed for this:
+# signing is switched off, so it only answers one question -- does the Swift actually build.
+# Its real job is to turn "never compiled" into a list of errors with file and line.
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  compile:
+    name: Compile ${{ matrix.label }}
+    runs-on: macos-15
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - label: iOS
+            destination: generic/platform=iOS
+            log: build-ios.log
+          - label: macOS
+            destination: generic/platform=macOS
+            log: build-macos.log
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install XcodeGen
+        run: brew install xcodegen
+
+      - name: Generate the Xcode project
+        run: xcodegen generate
+
+      - name: Compile
+        shell: bash
+        run: |
+          set +e
+          xcodebuild build \
+            -project RateWise.xcodeproj \
+            -scheme RateWise \
+            -destination '${{ matrix.destination }}' \
+            -configuration Debug \
+            -derivedDataPath .build \
+            CODE_SIGNING_ALLOWED=NO \
+            > '${{ matrix.log }}' 2>&1
+          status=$?
+
+          # The whole log is noise; what matters is each error and the line it points at.
+          echo "exit=$status"
+          grep -E ':[0-9]+:[0-9]+: error: ' '${{ matrix.log }}' | sed 's|.*/RateWise/|RateWise/|' | sort -u | head -60
+          echo "errors=$(grep -cE ':[0-9]+:[0-9]+: error: ' '${{ matrix.log }}')"
+          exit $status
+
+      - name: Keep the full log
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: build-log-${{ matrix.label }}
+          path: ${{ matrix.log }}
+          if-no-files-found: ignore

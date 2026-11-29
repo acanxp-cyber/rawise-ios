@@ -1,0 +1,32 @@
+{
+  "identifier" : "RateWiseLocal",
+  "nonRenewingSubscriptions" : [],
+  "products" : [
+    {
+      "displayPrice" : "19.99",
+      "familyShareable" : false,
+      "internalID" : "6E1F0C11",
+      "localizations" : [
+        {
+          "description" : "Every home you pay for, kept apart. One purchase, no subscription.",
+          "displayName" : "RateWise Pro",
+          "locale" : "en_US"
+        }
+      ],
+      "productID" : "com.example.ratewise.pro",
+      "referenceName" : "RateWise Pro",
+      "type" : "NonConsumable"
+    }
+  ],
+  "settings" : {
+    "_failTransactionsEnabled" : false,
+    "_locale" : "en_US",
+    "_storefront" : "USA",
+    "_storeKitErrors" : []
+  },
+  "subscriptionGroups" : [],
+  "version" : {
+    "major" : 3,
+    "minor" : 0
+  }
+}
