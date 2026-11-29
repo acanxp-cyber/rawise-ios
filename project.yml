@@ -44,6 +44,11 @@ targets:
         TARGETED_DEVICE_FAMILY: "1,2"
         "SUPPORTS_MACCATALYST": NO
         "SUPPORTED_PLATFORMS": "iphoneos iphonesimulator macosx"
+      # Archiving must use App Store distribution. Left to the default, xcodebuild asks for an
+      # iOS Development profile, which a team with no registered devices cannot generate.
+      configs:
+        Release:
+          CODE_SIGN_IDENTITY: "Apple Distribution"
     scheme:
       testTargets: []
       storeKitConfiguration: RateWise/Resources/Products.storekit
