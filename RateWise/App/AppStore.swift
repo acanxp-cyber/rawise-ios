@@ -82,8 +82,9 @@ final class AppState {
         )
         homes = [first]
         activeHomeId = first.id
-        lang = LanguagePicker.detectPreferred()
-        L.lang = lang
+        let detected = LanguagePicker.detectPreferred()
+        lang = detected
+        L.lang = detected
         model = buildModel(profile: first.profile, currentPlanId: first.currentPlanId, data: first.data)
         loadPersisted()
     }
