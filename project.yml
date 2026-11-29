@@ -44,13 +44,6 @@ targets:
         TARGETED_DEVICE_FAMILY: "1,2"
         "SUPPORTS_MACCATALYST": NO
         "SUPPORTED_PLATFORMS": "iphoneos iphonesimulator macosx"
-      # XcodeGen's preset pins CODE_SIGN_IDENTITY to "iPhone Developer" for both configurations.
-      # With automatic signing that makes xcodebuild resolve the archive to a development profile,
-      # which a team with no registered devices cannot generate. Empty means "let the action decide",
-      # so an archive signs with Apple Distribution and needs no devices.
-      configs:
-        Release:
-          CODE_SIGN_IDENTITY: ""
     scheme:
       testTargets: []
       storeKitConfiguration: RateWise/Resources/Products.storekit
