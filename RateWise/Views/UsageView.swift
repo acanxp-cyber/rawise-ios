@@ -109,7 +109,7 @@ struct UsageView: View {
             Chart(points) { point in
                 LineMark(
                     x: .value("Hour", point.hour),
-                    y: .value("kW", point.kwh)
+                    y: .value("kW", point.kw)
                 )
                 .foregroundStyle(by: .value("Series", point.series))
                 .interpolationMethod(.catmullRom)

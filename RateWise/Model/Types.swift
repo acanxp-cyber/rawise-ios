@@ -3,6 +3,9 @@ import Foundation
 /// The periods a time-of-use plan prices by.
 enum TouPeriod: String, CaseIterable {
     case offpeak, partial, peak
+
+    /// The matching reporting bucket. The raw values line up by construction.
+    var periodId: PeriodId { PeriodId(rawValue: rawValue) ?? .offpeak }
 }
 
 /// Every bucket a cost can be reported in: the three time-of-use periods and the two tiers.

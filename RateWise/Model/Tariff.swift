@@ -163,8 +163,8 @@ private func addTou(_ target: inout PlanCost, _ series: [Float], _ plan: Plan, y
             case .partial: rate = rates.partial
             case .peak: rate = rates.peak
             }
-            target.byPeriod[period]?.kwh += kwh
-            target.byPeriod[period]?.cost += kwh * rate - credit * (kwh / daily)
+            target.byPeriod[period.periodId]?.kwh += kwh
+            target.byPeriod[period.periodId]?.cost += kwh * rate - credit * (kwh / daily)
         }
     }
 }
@@ -187,7 +187,9 @@ func costPlan(_ usage: UsageSeries, _ plan: Plan) -> PlanCost {
     case .tiered:
         addTiered(&target, all, plan)
     case .evMeter:
-        addTiered(&target, house, plan(plan.housePlanId ?? "e1"))
+        // The parameter `plan` shadows the global `plan(_:)` lookup, so resolve the house plan here.
+        let housePlan = plans.first { $0.id == (plan.housePlanId ?? "e1") } ?? plans[0]
+        addTiered(&target, house, housePlan)
         addTou(&target, usage.ev, plan, year: usage.year)
     case .tou:
         addTou(&target, all, plan, year: usage.year)
